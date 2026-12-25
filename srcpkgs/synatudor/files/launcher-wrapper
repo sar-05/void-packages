@@ -1,0 +1,8 @@
+#!/bin/sh
+# Does what tudor-host-launcher.service does on systemd distributions
+export STATE_DIRECTORY=/var/lib/tudor
+umask 077
+mkdir -p "$STATE_DIRECTORY"
+chmod 700 "$STATE_DIRECTORY"
+cd /usr/libexec/tudor || exit 1
+exec ./tudor_host_launcher

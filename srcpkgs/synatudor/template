@@ -1,0 +1,37 @@
+# Template file for 'synatudor'
+# The built package embeds Lenovo's proprietary driver, so keep it for personal use.
+pkgname=synatudor
+version=1.0.0
+revision=1
+_commit=d59a9ed2231bc0fc4927f11d1530fde2372a4a24
+_driver=r19fp02w.exe
+archs="x86_64"
+build_style=meson
+hostmakedepends="pkg-config innoextract"
+makedepends="libfprint-tod-devel libusb-devel openssl-devel libcap-devel
+ libseccomp-devel libglib-devel dbus-devel libgusb-devel json-glib-devel
+ eudev-libudev-devel"
+depends="fprintd elogind polkit"
+short_desc="Synaptics Tudor (06cb:00be) driver for libfprint-tod"
+maintainer="Local package <local@localhost>"
+license="LGPL-2.1-or-later"
+homepage="https://github.com/Popax21/synaTudor"
+distfiles="https://github.com/Popax21/synaTudor/archive/${_commit}.tar.gz
+ https://download.lenovo.com/pccbbs/mobiles/${_driver}"
+checksum="b32f1aba4221ada51036a8e31ce3eee0c54bf3abff7213669c9193d8ac67fce4
+ 09f06eac9464b0186c1b1c8ded7969a629372e1d789cfc6c8bd777c7275b698f"
+skip_extraction="${_driver}"
+# sensor pairing data, kept private
+make_dirs="/var/lib/tudor 0700 root root"
+
+post_extract() {
+	cp "${XBPS_SRCDISTDIR}/${pkgname}-${version}/${_driver}" libtudor/
+}
+
+post_install() {
+	# replace the systemd unit with a wrapper started by D-Bus
+	rm -r "${DESTDIR}/usr/lib/systemd"
+	vinstall "${FILESDIR}/launcher-wrapper" 755 usr/libexec/tudor
+	vinstall "${FILESDIR}/net.reactivated.TudorHostLauncher.service" 644 \
+		usr/share/dbus-1/system-services
+}

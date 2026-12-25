@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=net.reactivated.TudorHostLauncher
+Exec=/usr/libexec/tudor/launcher-wrapper
+User=root
